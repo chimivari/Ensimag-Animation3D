@@ -104,34 +104,12 @@ fn main() {
     
 
     let bvh_file = std::fs::read_to_string("inputs/Example1.bvh").unwrap();
-    let mut bvh = parse(bvh_file).unwrap();
+    let bvh = parse(bvh_file).unwrap();
 
-    let mut world = World::new(bvh.frame_time() as f64);
+    let skeleton = Skeleton::new(bvh);
 
-    // Spawn 1 entity per joint
-    let joints = bvh.generate_components();
-    let entities = joints.iter().map(|_| world.spawn()).collect::<Vec<_>>();
-
-    // Add components to each entity
-    joints
-        .into_iter()
-        .zip(entities.iter())
-        .for_each(|((joint, joint_records), &entity)| {
-            let Joint {
-                parent,
-                children,
-                transform,
-            } = joint;
-
-            let parent = parent.map(|i| entities[i]);
-            let children = children
-                .into_iter()
-                .map(|i| entities[i])
-                .collect::<Vec<_>>();
-
-            let joint = Joint::new_with_children(parent, transform, children);
-            world.add_components_to(entity, (joint, joint_records));
-        });
+    let mut world = World::default();
+    world.spawn_with(skeleton);
 
     // Create clock
     let clock = Clock::new();
@@ -254,5 +232,9 @@ fn start_renderer(world: &mut World)
     for (&e, renderer) in world.iter_component::<Renderer>().unwrap()
     {
         renderer.start();
+    }
+fn compute_next_frame(world: &mut World, _clock: &Clock) {
+    for (_e, skeleton) in world.iter_component_mut::<Skeleton>().unwrap() {
+        skeleton.compute_next_frame();
     }
 }
