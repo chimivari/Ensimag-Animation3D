@@ -34,7 +34,7 @@ impl Hash for Entity {
     }
 }
 
-type System = fn(&mut World, &Clock);
+type System = fn(&mut World, &mut Clock);
 
 pub enum Scheduler {
     Startup,
@@ -374,13 +374,13 @@ impl World {
 
     pub fn run(&mut self) {
         self.is_running = true;
-        let clock = Clock::new();
+        let mut clock = Clock::new();
         // Run startup systems
 
         let startup_systems = std::mem::take(&mut self.startup_systems);
 
         for system in &startup_systems {
-            system(self, &clock);
+            system(self, &mut clock);
         }
 
         // Run update systems while the world is running
@@ -388,7 +388,7 @@ impl World {
 
         while self.is_running {
             for system in &update_systems {
-                system(self, &clock);
+                system(self, &mut clock);
             }
         }
 
@@ -396,7 +396,7 @@ impl World {
         let quit_systems = std::mem::take(&mut self.quit_systems);
 
         for system in &quit_systems {
-            system(self, &clock);
+            system(self, &mut clock);
         }
 
         self.startup_systems = startup_systems;

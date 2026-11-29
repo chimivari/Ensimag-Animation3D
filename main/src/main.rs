@@ -157,7 +157,7 @@ fn main() {
         .run();
 }
 
-fn update(world: &mut World) {
+fn update(world: &mut World, clock: &mut Clock) {
 
     // Poll events
     let mut should_stop = false;
@@ -194,6 +194,10 @@ fn update(world: &mut World) {
         }
     }
 
+    for (_e, skeleton) in world.iter_component_mut::<Skeleton>().unwrap() {
+        skeleton.compute_next_frame();
+    }
+
     // let mut transforms = VecDeque::new();
     //
     // for (&e, records) in world.iter_component_mut::<JointRecordsQueue>().unwrap() {
@@ -214,7 +218,7 @@ fn update(world: &mut World) {
 }
 
 
-fn render(world: &mut World)
+fn render(world: &mut World, clock: &mut Clock)
 {
     for (&e, renderer) in world.iter_component::<Renderer>().unwrap()
     {
@@ -227,14 +231,10 @@ fn render(world: &mut World)
     }
 }
 
-fn start_renderer(world: &mut World)
+fn start_renderer(world: &mut World, clock: &mut Clock)
 {
     for (&e, renderer) in world.iter_component::<Renderer>().unwrap()
     {
         renderer.start();
-    }
-fn compute_next_frame(world: &mut World, _clock: &Clock) {
-    for (_e, skeleton) in world.iter_component_mut::<Skeleton>().unwrap() {
-        skeleton.compute_next_frame();
     }
 }
