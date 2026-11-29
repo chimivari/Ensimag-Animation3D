@@ -12,5 +12,6 @@ uniform mat4 projection;
 void main()
 {
     gl_Position = projection * view * world * vec4(pos, 1.0);
-    normal = inNormal;
+    // Transform normal and ensure correct scaling
+    normal = mat3(transpose(inverse(world))) * inNormal;
 }

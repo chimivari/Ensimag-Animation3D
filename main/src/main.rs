@@ -131,7 +131,7 @@ fn main() {
         .unwrap();
 
     let mesh = mesh_from_off_string(
-        &std::fs::read_to_string("./resources/skin.off").unwrap(),
+        &std::fs::read_to_string("./resources/meshes/skin.off").unwrap(),
         shader_program,
     )
     .unwrap();
@@ -148,8 +148,8 @@ fn main() {
 
     world
         .add_system(Scheduler::Startup, start_renderer)
-        .add_system(Scheduler::Update, render)
         .add_system(Scheduler::Update, update)
+        .add_system(Scheduler::Update, render)
         .run();
 }
 
@@ -165,16 +165,8 @@ fn update(world: &mut World, clock: &mut Clock) {
         world.stop();
     }
 
-    let mut current_time = 0.0;
-    let mut _delta_time = 0.0;
-
-    // Get clock time and delta time
-    if let Some(clocks) = world.iter_component_mut::<Clock>() {
-        for (_, clock) in clocks {
-            _delta_time = clock.start_next_iteration();
-            current_time = clock.get_total_time();
-        }
-    }
+    let _delta_time = clock.start_next_iteration();
+    let current_time = clock.get_total_time();
 
     if let Some(cameras) = world.iter_component_mut::<Camera>() {
         for (_, camera) in cameras {
