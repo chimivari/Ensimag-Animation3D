@@ -1,10 +1,9 @@
-use crate::core::Component;
 use crate::prelude::*;
 use crate::rendering::shader::ShaderProgram;
 use std::ffi::c_void;
 use std::mem::size_of;
 
-pub trait Drawable : Component {
+pub trait Drawable: Component {
     fn render(&self);
     // WARN: Should be removed, a shader shouldn't be bound to a model, as a model can be reused
     // using multiple transforms, and also shaders
@@ -17,7 +16,6 @@ pub struct Lines {
     vbo: u32,
     vertices: Box<[Vec3]>,
 }
-
 
 impl Lines {
     pub fn new(vertices: &[Vec3], shader_program: &ShaderProgram) -> Self {
@@ -90,7 +88,7 @@ impl Lines {
     }
 }
 
-impl Component for Lines{}
+impl Component for Lines {}
 
 impl Drawable for Lines {
     fn render(&self) {
@@ -250,7 +248,7 @@ impl Mesh {
     }
 }
 
-impl Component for Mesh{}
+impl Component for Mesh {}
 
 impl Drawable for Mesh {
     fn render(&self) {

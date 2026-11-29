@@ -1,18 +1,10 @@
-use core::panic;
-use std::cell::RefCell;
-use std::collections::VecDeque;
-use std::rc::Rc;
-
 use engine::clock::Clock;
-use engine::core::world::Entity;
 use engine::prelude::*;
 use engine::rendering::camera::Camera;
-use engine::resource::meshloader::mesh_from_off_string;
+use engine::resource::off_parser::mesh_from_off_string;
 // use engine::resource::meshloader::mesh_from_off_string;
-use glam::Vec3;
 
-use engine::rendering::drawable::Lines;
-use engine::rendering::renderer::{self, Renderer};
+use engine::rendering::renderer::Renderer;
 use engine::rendering::shader::{ShaderConfig, ShaderSourceType};
 
 // #[warn(unused)]
@@ -99,9 +91,11 @@ use engine::rendering::shader::{ShaderConfig, ShaderSourceType};
 fn main() {
     // main_parser();
     // main_renderer_test();
+    let weights_file = std::fs::read_to_string("resources/meshes/skin_weights.txt").unwrap();
+    let _parser = engine::resource::weights_parser::WeightsParser::new(weights_file).unwrap();
+
     let WIDTH = 600;
     let HEIGHT = 500;
-    
 
     let bvh_file = std::fs::read_to_string("inputs/Example1.bvh").unwrap();
     let bvh = parse(bvh_file).unwrap();
@@ -112,17 +106,15 @@ fn main() {
     world.spawn_with(skeleton);
 
     // Create clock
-    let clock = Clock::new();
+    let clock = Clock::default();
     let clock_ent = world.spawn();
     world.add_components_to(clock_ent, clock);
-    
 
     // Create renderer
     let mut renderer = Renderer::try_new(WIDTH, HEIGHT, "Kinematic animations").unwrap();
 
     let vertex_shader_path = "./resources/shaders/base.vert";
     let fragment_shader_path = "./resources/shaders/base.frag";
-
 
     let vertex_shader = ShaderConfig {
         name: "default vertex shader".to_string(),
@@ -138,7 +130,11 @@ fn main() {
         .create_shader_program(vertex_shader, fragment_shader)
         .unwrap();
 
-    let mesh = mesh_from_off_string(&std::fs::read_to_string("./resources/skin.off").unwrap(), shader_program).unwrap();
+    let mesh = mesh_from_off_string(
+        &std::fs::read_to_string("./resources/skin.off").unwrap(),
+        shader_program,
+    )
+    .unwrap();
     let body = world.spawn();
     world.add_components_to(body, mesh);
 
@@ -161,32 +157,30 @@ fn update(world: &mut World, clock: &mut Clock) {
 
     // Poll events
     let mut should_stop = false;
-    for (&e, renderer) in world.iter_component_mut::<Renderer>().unwrap()
-    {
+    for (&e, renderer) in world.iter_component_mut::<Renderer>().unwrap() {
         renderer.flush_events();
         should_stop = renderer.stop_requested();
     }
-    if should_stop { world.stop(); }
+    if should_stop {
+        world.stop();
+    }
 
     let mut current_time = 0.0;
     let mut _delta_time = 0.0;
 
     // Get clock time and delta time
-    if let Some(clocks) = world.iter_component_mut::<Clock>()
-    {
-        for (_, clock) in clocks
-        {
+    if let Some(clocks) = world.iter_component_mut::<Clock>() {
+        for (_, clock) in clocks {
             _delta_time = clock.start_next_iteration();
             current_time = clock.get_total_time();
         }
     }
 
-    if let Some(cameras) = world.iter_component_mut::<Camera>()
-    {
-        for (_, camera) in cameras
-        {
+    if let Some(cameras) = world.iter_component_mut::<Camera>() {
+        for (_, camera) in cameras {
             let dtheta = current_time * 2.0;
-            camera.position = 200.0 * Vec3 {
+            camera.position = 200.0
+                * Vec3 {
                     x: dtheta.sin(),
                     y: 0.5,
                     z: dtheta.cos(),
@@ -225,8 +219,7 @@ fn render(world: &mut World, clock: &mut Clock)
         renderer.render(&world);
     }
 
-    for (&e, renderer) in world.iter_component_mut::<Renderer>().unwrap()
-    {
+    for (&e, renderer) in world.iter_component_mut::<Renderer>().unwrap() {
         renderer.swap_buffers();
     }
 }
