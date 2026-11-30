@@ -32,6 +32,21 @@ impl<E: IEntity> Joint<E> {
     }
 
     pub fn compute_next_pose(&mut self, joint_record: JointRecord) {}
+
+    // pub fn to_global_mat4(&self) -> Mat4 {
+    //     let m = self.transform.to_mat4();
+    //
+    //     match &self.parent {
+    //         None => m,
+    //         // Should be correct order, i.e. when transforming vertex x, the equivalent
+    //         // transformation is applied: Parent * Local * x = Parent * (Local * x)
+    //         Some(p) => {
+    //                 p.to_global_mat4()
+    //                 * m
+    //         }
+    //     }
+    // }
+
 }
 
 impl<E: IEntity + 'static> Component for Joint<E> {}
