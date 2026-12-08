@@ -75,8 +75,27 @@ impl JointRecordsQueue {
         self.record_queue.pop_front()
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.record_queue.is_empty()
+    }
+
     pub fn len(&self) -> usize {
         self.record_queue.len()
+    }
+
+    pub fn iter(&self) -> std::collections::vec_deque::Iter<'_, JointRecord> {
+        self.record_queue.iter()
+    }
+
+    pub fn get(&self, index: usize) -> Option<&JointRecord> {
+        self.record_queue.get(index)
+    }
+}
+
+impl std::ops::Index<usize> for JointRecordsQueue {
+    type Output = JointRecord;
+    fn index(&self, index: usize) -> &Self::Output {
+        &self.record_queue[index]
     }
 }
 
